@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamHub - Oyun Detayları</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* CSS BLOKLARI TAMAMEN STATİK HALE GETİRİLDİ */
+        :root { --primary: #00d2ff; --bg: #0b0e14; --surface: #161b22; --border: #30363d; }
+        body { background: var(--bg); color: #fff; font-family: 'Outfit', sans-serif; margin: 0; line-height: 1.6; }
+        .hero-view { width: 100%; height: 40vh; background-color: #000; background-position: center; background-size: cover; position: relative; }
+        .hero-fade { position: absolute; inset: 0; background: linear-gradient(to top, #0b0e14, transparent); }
+        .main-content { max-width: 900px; margin: -50px auto 100px; padding: 0 20px; position: relative; }
+        .info-panel { background: var(--surface); border: 1px solid var(--border); padding: 30px; border-radius: 20px; margin-bottom: 25px; overflow: hidden; }
+        .panel-h { color: var(--primary); font-size: 22px; margin: 0 0 20px 0; border-bottom: 1px solid var(--border); padding-bottom: 15px; font-weight: 800; }
+        .stat-row { display: flex; gap: 40px; }
+        .stat-val { font-size: 36px; font-weight: 800; color: #ffd700; }
+        .user-rev { border-left: 3px solid var(--primary); padding: 15px; background: rgba(255,255,255,0.03); margin-bottom: 15px; border-radius: 0 10px 10px 0; }
+        .btn-steam { display: block; background: var(--primary); color: #000; text-align: center; padding: 20px; border-radius: 15px; text-decoration: none; font-weight: 800; font-size: 18px; margin-top: 30px; }
+        .steam-body img { max-width: 100%; height: auto; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="hero-view" style="background-image: url('{{ game.header_image }}');">
+        <div class="hero-fade"></div>
+    </div>
+
+    <div class="main-content">
+        <h1 style="font-size: 45px; margin: 0 0 5px 0;">{{ game.name }}</h1>
+        <p style="color: #8b949e; margin-bottom: 40px;">Geliştirici: {{ game.developers[0] if game.developers else 'Belirtilmemiş' }}</p>
+
+        <div class="info-panel">
+            <div class="panel-h">📖 Oyun Hakkında</div>
+            <div class="steam-body" style="color: #abb2bf;">
+                {{ game.about_the_game | safe }}
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="panel-h">🖥️ Sistem Gereksinimleri</div>
+            <div style="font-size: 14px; color: #8892b0;">
+                {% if game.pc_requirements and game.pc_requirements.minimum %}
+                    {{ game.pc_requirements.minimum | safe }}
+                {% else %}
+                    <p>Minimum sistem gereksinimi bilgisi bulunamadı.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="panel-h">🏆 Derecelendirme</div>
+            <div class="stat-row">
+                <div>
+                    <div style="font-size: 11px; color: #666;">METACRITIC</div>
+                    <div class="stat-val">{{ game.metacritic.score if game.metacritic else 'TBD' }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; color: #666;">TAVSİYE</div>
+                    <div style="font-size: 32px; font-weight: 800;">{{ game.recommendations.total if game.recommendations else '0' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="panel-h">💬 Oyuncu Yorumları</div>
+            {% if reviews and reviews.reviews %}
+                {% for r in reviews.reviews[:5] %}
+                <div class="user-rev">
+                    <div style="font-size: 14px;">"{{ r.review[:350] }}..."</div>
+                    <div style="font-size: 11px; font-weight: 800; margin-top: 10px; color: var(--primary);">
+                        {{ 'TAVSİYE EDİLİYOR' if r.voted_up else 'TAVSİYE EDİLMİYOR' }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>Henüz yorum bulunmuyor.</p>
+            {% endif %}
+        </div>
+
+        <a href="https://store.steampowered.com/app/{{ game.steam_appid }}" target="_blank" class="btn-steam">
+            STEAM'DE GÖRÜNTÜLE
+        </a>
+    </div>
+
+</body>
+</html>

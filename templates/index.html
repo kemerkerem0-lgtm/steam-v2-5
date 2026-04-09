@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>STEAMHUB // Global Game Database</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #00d2ff; --bg: #0b0e14; --surface: #161b22; --border: #30363d; }
+        body { background: var(--bg); color: #fff; font-family: 'Outfit', sans-serif; margin: 0; display: flex; }
+        .sidebar { width: 260px; height: 100vh; position: fixed; background: #010409; border-right: 1px solid var(--border); padding: 30px 20px; box-sizing: border-box; }
+        .logo { font-size: 26px; font-weight: 800; color: var(--primary); margin-bottom: 40px; }
+        .nav-link { padding: 12px 15px; border-radius: 10px; margin-bottom: 8px; cursor: pointer; color: #8b949e; text-decoration: none; display: flex; align-items: center; gap: 10px; transition: 0.2s; }
+        .nav-link:hover, .nav-link.active { background: #1f2937; color: var(--primary); }
+        .content { margin-left: 260px; flex: 1; padding: 40px; }
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+        .card { background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); text-decoration: none; color: inherit; transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .card-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+        .card-info { padding: 15px; }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="logo">🎮 STEAMHUB</div>
+    <a href="/" class="nav-link active">🏠 Keşfet</a>
+    <div class="nav-link" onclick="fetchContent('trend', this)">🔥 Popüler</div>
+    <div class="nav-link" onclick="fetchContent('indirim', this)">🏷️ İndirimler</div>
+    <div class="nav-link" onclick="fetchContent('yeni', this)">✨ Yeni</div>
+    <div class="nav-link" onclick="fetchContent('rastgele', this)" style="color: #ffd700;">🎲 Şanslıyım?</div>
+</aside>
+
+<main class="content">
+    <h2 id="sectionTitle" style="margin-bottom:30px;">Keşfet</h2>
+    <div class="game-grid" id="gameGrid">
+        {% for oyun in content.discovery %}
+        <a href="/game/{{ oyun.id }}" class="card">
+            <img src="{{ oyun.large_capsule_image }}" class="card-img">
+            <div class="card-info">
+                <h3 style="margin:0; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ oyun.name }}</h3>
+                <div style="color:var(--primary); margin-top:10px; font-weight:800;">İncele</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</main>
+
+<script>
+    async function fetchContent(type, el) {
+        const grid = document.getElementById('gameGrid');
+        const title = document.getElementById('sectionTitle');
+        document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+        
+        title.innerText = "Yükleniyor...";
+        const res = await fetch('/api/filter/' + type);
+        const data = await res.json();
+
+        if (type === 'rastgele' && data.length > 0) {
+            window.location.href = '/game/' + data[0].id;
+            return;
+        }
+
+        title.innerText = el.innerText;
+        grid.innerHTML = data.map(g => `
+            <a href="/game/${g.id}" class="card">
+                <img src="${g.large_capsule_image || g.header_image}" class="card-img">
+                <div class="card-info">
+                    <h3 style="margin:0; font-size:16px;">${g.name}</h3>
+                    <div style="color:var(--primary); margin-top:10px; font-weight:800;">İncele</div>
+                </div>
+            </a>
+        `).join('');
+    }
+</script>
+</body>
+</html>
